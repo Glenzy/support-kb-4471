@@ -1,0 +1,71 @@
+---
+layout: runbook
+title: '#4471 is three problems, not one'
+owner: Glenzy
+status: open
+reviewed: 2026-12-26
+signature: Glenzy
+---
+
+<script>
+  import ProblemTable from '#lib/kb/ProblemTable.svelte';
+  import ProblemCount from '#lib/kb/ProblemCount.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+
+  const tickets = {
+    parser: 'https://github.com/Glenzy/support-kb-4471/issues/1',
+    hint: 'https://github.com/Glenzy/support-kb-4471/issues/2',
+    'one-day-move': 'https://github.com/Glenzy/support-kb-4471/issues/3',
+  };
+</script>
+
+[#4471](/kb/incidents/4471) says one issue, one fix queued. Its own cause table already disagrees.
+Read report by report, the <ProblemCount ticket={4471} of="all" /> reports merged into it are
+three different problems. Each one now has a ticket of its own.
+
+<Callout>
+Fixing the parser does not close #4471. Two of the three problems are elsewhere.
+</Callout>
+
+## The three problems
+
+<ProblemTable ticket={4471} {tickets} />
+
+### `parser`: the shared parser reads dates month first
+
+This problem covers <ProblemCount ticket={4471} of="parser" /> reports. Every tenant on file writes the day first. The shared
+parser reads `07/04` as 4 July, so a booking for 7 April lands on 4 July. Each of these reports names
+two dates that are the same day and month, swapped. This is the bug #4471 was opened for.
+
+### `hint`: booking-v3 tells people to type month first
+
+This problem covers <ProblemCount ticket={4471} of="hint" /> reports, all through the booking form of the three tenants on
+`booking-v3`. That form prints `MM/DD/YYYY` under its date field. People do what it says, and the form
+then reads the date in the tenant's own order, day first. The parser fix does not touch it: the fix
+is the form's hint, or the form reading what its hint asks for.
+
+### `one-day-move`: dates move one day earlier
+
+This problem covers <ProblemCount ticket={4471} of="one-day-move" /> reports, the ones the desk already noted as a
+one-day move. A swap cannot do this: 12 May became 11 May, a Tuesday showed as Monday, the same meeting
+reached Toronto as Monday and Lisbon as Tuesday, an invite arrived before its booking. A date is being
+moved through a time zone, not misread. #4471's table counts these under `parser`, by tenant, and
+footnotes them; that hides a bug nobody is working on.
+
+## Why they were merged
+
+[Decision 0001](/kb/decisions/0001-dedupe-by-subject) merges on subject line alone, and all three
+problems produce the same subjects: "Wrong day on the invite", "Date is wrong". Intake's tag did not
+help either: it guesses from the reporter's browser, and <ProblemCount ticket={4471} of="mistagged" />
+reports carry the tag of the other cause. Where a report came from (tenant, form, channel) and what it
+says happened (swap or one-day move) decide its problem; the subject and the tag do not.
+
+## How to count
+
+- One id, one report: the export's pages overlap, so repeats are dropped before counting.
+- Cause from the tenant's locale and form (`causes.ts`), one-day moves from the desk's notes
+  (`desk-notes.json`), grouped in `problems.ts`. Every number on this page is computed from the export
+  when the page is built.
+
+<RenderStamp {signature} />
