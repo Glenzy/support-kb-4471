@@ -4,7 +4,9 @@
   import { groupByCause, readAs, ticketCause, uniqueById, type Report } from '#lib/kb/causes';
   import { tenantOf } from '#lib/kb/locales';
 
-  let { ticket }: { ticket: number } = $props();
+  // tickets: where a cause (or 'one-day-move', the desk's read-as note) is filed now, by url.
+  let { ticket, tickets = {} }: { ticket: number; tickets?: Record<string, string> } = $props();
+  const num = (url: string) => url.replace(/^.*\/issues\//, '#');
 
   const merged = $derived(uniqueById(reports as Report[]).filter((r) => r.mergedInto === ticket));
   const groups = $derived(groupByCause(merged, tenantOf));
@@ -34,7 +36,10 @@
         <td class="tags">{tags(g)}</td>
         <td>{g.tenants}</td>
         <td>{g.firstSeen} → {g.lastSeen}</td>
-        <td>{g.cause === owner ? `#${ticket}` : 'not this ticket — no ticket of its own'}</td>
+        <td>
+          {#if tickets[g.cause]}<a href={tickets[g.cause]}>{num(tickets[g.cause])}</a>{#if g.cause === owner} · split from #{ticket}{/if}
+          {:else}{g.cause === owner ? `#${ticket}` : 'not this ticket — no ticket of its own'}{/if}
+        </td>
       </tr>
     {/each}
   </tbody>
@@ -43,7 +48,10 @@
 {#each groups as g (g.cause)}
   {@const moved = readAs(g, notes.oneDayMove)}
   {#if moved}
-    <p class="note">{moved} reports read as a one-day move; filed under <code>{g.cause}</code> by tenant.</p>
+    <p class="note">
+      {moved} reports read as a one-day move; filed under <code>{g.cause}</code> by tenant.
+      {#if tickets['one-day-move']}Ticket of its own: <a href={tickets['one-day-move']}>{num(tickets['one-day-move'])}</a>.{/if}
+    </p>
   {/if}
 {/each}
 
