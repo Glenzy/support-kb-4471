@@ -10,6 +10,13 @@ reviewed: 2026-09-30
   import CauseTable from '#lib/kb/CauseTable.svelte';
   import QueueTimeline from '#lib/kb/QueueTimeline.svelte';
   import Callout from '#lib/kb/Callout.svelte';
+
+  // Where each cause in #4471 is filed now: see /kb/incidents/4471/split.
+  const tickets = {
+    parser: 'https://github.com/Glenzy/support-kb-4471/issues/1',
+    hint: 'https://github.com/Glenzy/support-kb-4471/issues/2',
+    'one-day-move': 'https://github.com/Glenzy/support-kb-4471/issues/3',
+  };
 </script>
 
 Since April, people have told us their bookings land on the wrong day: a month flipped. By
@@ -24,7 +31,9 @@ Known. One issue, one fix queued.
 
 ## What was merged
 
-<CauseTable ticket={4471} />
+<CauseTable ticket={4471} {tickets} />
+
+Split into its problems: [#4471 is three problems, not one](/kb/incidents/4471/split).
 
 ## Since April
 
